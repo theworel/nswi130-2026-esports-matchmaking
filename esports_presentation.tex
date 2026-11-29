@@ -1,0 +1,265 @@
+% Esports Platform - Architecture Overview (LaTeX/Beamer version of the Google Slides deck)
+% Compile with: pdflatex esports_presentation.tex
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tabularx,array}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,fit,backgrounds,calc}
+
+% ---------- colours (C4 palette) ----------
+\definecolor{navy}{HTML}{0B2A4A}
+\definecolor{c4person}{HTML}{08427B}
+\definecolor{c4system}{HTML}{1168BD}
+\definecolor{c4container}{HTML}{438DD5}
+\definecolor{c4component}{HTML}{85BBF0}
+\definecolor{c4comptext}{HTML}{0B2A4A}
+\definecolor{c4external}{HTML}{999999}
+\definecolor{paleblue}{HTML}{EAF3FC}
+\definecolor{lightblue}{HTML}{CFE3F7}
+\definecolor{muted}{HTML}{555555}
+\definecolor{arrowgrey}{HTML}{595959}
+
+% ---------- beamer look ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamercolor{framesubtitle}{fg=muted}
+\setbeamerfont{framesubtitle}{size=\small}
+\setbeamercolor{normal text}{fg=black!85}
+\setbeamercolor{itemize item}{fg=c4system}
+\setbeamertemplate{itemize item}[circle]
+\setbeamertemplate{footline}{\hfill{\color{muted}\scriptsize\insertframenumber}\hspace*{1.2em}\vspace*{0.7em}}
+
+% ---------- TikZ styles ----------
+\tikzset{
+  box/.style={rectangle, align=center, text width=#1, minimum height=1cm, font=\scriptsize, inner sep=4pt},
+  box/.default=2.6cm,
+  person/.style={box=#1, rounded corners=7pt, fill=c4person, text=white},
+  person/.default=2.4cm,
+  system/.style={box=#1, fill=c4system, text=white},
+  system/.default=3.8cm,
+  container/.style={box=#1, fill=c4container, text=white},
+  container/.default=2.4cm,
+  component/.style={box=#1, fill=c4component, text=c4comptext},
+  component/.default=2.2cm,
+  external/.style={box=#1, fill=c4external, text=white},
+  external/.default=2.6cm,
+  database/.style={cylinder, shape border rotate=90, aspect=0.22, fill=c4container, text=white,
+                   align=center, text width=#1, minimum height=1.2cm, font=\scriptsize, inner sep=3pt},
+  database/.default=2.4cm,
+  boundary/.style={draw=black!65, dashed, inner sep=10pt},
+  rel/.style={-{Stealth[length=2mm]}, draw=arrowgrey, thick},
+  comp/.style={component=#1, minimum height=1.05cm, font=\small\bfseries},
+  grp/.style={anchor=west, font=\tiny\bfseries, text=muted},
+  lvl/.style={rectangle, text width=2.6cm, minimum height=3.6cm, inner sep=7pt, align=left, anchor=north west},
+}
+\newcommand{\head}[1]{\fill[c4person] ($(#1.north)+(0,0.3)$) circle (0.24cm);}
+
+% feature card: x position, title, text
+\newcommand{\featurecard}[3]{%
+  \node[anchor=north west, fill=paleblue, inner sep=6pt] at (#1,0)
+        {\parbox[t][4.9cm][t]{2.25cm}{\raggedright\vspace{2pt}{\color{navy}\bfseries\small #2\par}\vspace{8pt}{\footnotesize #3\par}}};
+  \fill[c4system] (#1,0) rectangle ++(2.25cm+12pt,0.12);
+}
+
+\title{Esports Platform}
+\subtitle{Architecture overview: features, responsibilities and the C4 model}
+\date{}
+
+\begin{document}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+% ======================================================================
+{\setbeamercolor{background canvas}{bg=navy}
+\begin{frame}[plain]
+  \vspace{2.2cm}
+  \begin{tikzpicture}\fill[c4component] (0,0) rectangle (1.4,0.12);\end{tikzpicture}\par\vspace{0.4cm}
+  {\color{white}\fontsize{36}{40}\selectfont\bfseries Esports Platform\par}
+  \vspace{0.4cm}
+  {\color{lightblue}\large Architecture overview: features, responsibilities and the C4 model\par}
+\end{frame}}
+
+% ======================================================================
+\begin{frame}{Five features of the platform}
+  \framesubtitle{Used by players, esports fans, tournament organizers and administrators}
+  \vspace{0.3cm}
+  \centering
+  \begin{tikzpicture}
+    \featurecard{0}{Matchmaking}{Players join a ranked queue and get matched with opponents of similar skill (ELO) and location.}
+    \featurecard{2.8}{Managing tournaments}{Organizers create tournaments, open registration for players and teams, and generate brackets.}
+    \featurecard{5.6}{Managing matches}{Organizers schedule tournament matches, track their status and record or correct results.}
+    \featurecard{8.4}{Livestreams}{Fans find their favourite players' streams, switch between player POVs and chat.}
+    \featurecard{11.2}{Accounts}{Player profiles, stats and ratings, teams and memberships, and admin bans.}
+  \end{tikzpicture}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Responsibilities by layer}
+  \framesubtitle{A selection per feature. The full set is on the Miro board.}
+  \vspace{0.2cm}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.6}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabularx}{\linewidth}{>{\columncolor{paleblue}\bfseries\color{navy}}p{1.7cm}
+      *{5}{>{\raggedright\arraybackslash}X}}
+    \rowcolor{navy}
+    & \color{white}\bfseries Matchmaking
+    & \color{white}\bfseries Managing tournaments
+    & \color{white}\bfseries Managing matches
+    & \color{white}\bfseries Livestreams
+    & \color{white}\bfseries Accounts \\
+    Presentation
+    & Join or leave the ranked queue; show the match-found lobby
+    & Create, edit and cancel tournaments; register players and teams
+    & Schedule matches; enter results manually
+    & Play streams, switch between player POVs, chat
+    & Show player stats; create, join and leave teams \\
+    Business
+    & Match players by ELO and location; update ELO after each match
+    & Validate settings, enforce eligibility and limits, generate brackets
+    & Allow only valid status changes; validate results and advance winners
+    & Return only streams the user may watch; kick toxic users from chat
+    & Process join requests; check team ownership and permissions \\
+    Persistence
+    & Store queue entries and ranked match results
+    & Store tournaments, participants, status and standings
+    & Store schedules, results with their source, and change history
+    & Store stream visibility, allowed viewers and chat history
+    & Store profiles, ratings, teams and memberships \\
+  \end{tabularx}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{The C4 model: zooming in on the architecture}
+  \framesubtitle{Four levels of detail, like zooming in on a map. Levels 1 to 3 are drawn on the Miro board.}
+  \vspace{0.4cm}
+  \centering
+  \begin{tikzpicture}
+    \node[lvl, fill=c4system, text=white] (l1) at (0,0)
+      {{\bfseries\normalsize 1\enspace System Context}\par\vspace{6pt}\footnotesize The platform, who uses it, and the outside systems it relies on.};
+    \node[lvl, fill=c4container, text=white] (l2) at (3.6,0)
+      {{\bfseries\normalsize 2\enspace Containers}\par\vspace{6pt}\footnotesize The separately running apps and the database.};
+    \node[lvl, fill=c4component, text=navy] (l3) at (7.2,0)
+      {{\bfseries\normalsize 3\enspace Components}\par\vspace{6pt}\footnotesize The building blocks inside the Backend API.};
+    \node[lvl, fill=black!10, text=black!70] (l4) at (10.8,0)
+      {{\bfseries\normalsize 4\enspace Code}\par\vspace{6pt}\footnotesize Classes and functions. Not drawn: the code itself documents this.};
+    \foreach \a/\b in {l1/l2,l2/l3,l3/l4} \draw[rel] (\a.east) -- (\b.west);
+    \node[anchor=north west, fill=paleblue, text width=13.6cm, inner sep=8pt, text=navy, font=\footnotesize]
+      at (0,-4.0) {Also on the board: a deployment diagram and three dynamic diagrams that follow a request step by step.};
+  \end{tikzpicture}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Level 1 \textperiodcentered{} System context}
+  \framesubtitle{Four kinds of users, one system, three outside systems it depends on.}
+  \centering
+  \begin{adjustbox}{max width=\linewidth, max totalheight=0.74\textheight}
+  \begin{tikzpicture}
+    \node[person] (pl)  at (-5.1,0) {\textbf{Player}\\[1pt][Person]};
+    \node[person] (fan) at (-1.7,0) {\textbf{Esports Fan}\\[1pt][Person]};
+    \node[person] (org) at (1.7,0)  {\textbf{Tournament Organizer}\\[1pt][Person]};
+    \node[person] (adm) at (5.1,0)  {\textbf{Administrator}\\[1pt][Person]};
+    \foreach \p in {pl,fan,org,adm} {\head{\p}}
+    \node[system, minimum height=1.4cm] (sys) at (0,-2.8) {{\normalsize\textbf{Esports Platform}}\\[2pt][Software System]};
+    \node[external] (game)  at (-3.8,-5.4) {\textbf{Game Platform}\\[1pt][External System]};
+    \node[external] (video) at (0,-5.4)    {\textbf{Video Streaming Service}\\[1pt][External System]};
+    \node[external] (notif) at (3.8,-5.4)  {\textbf{Notification Service}\\[1pt][External System]};
+    \foreach \p in {pl,fan,org,adm} \draw[rel] (\p.south) -- (sys.north);
+    \foreach \e in {game,video,notif} \draw[rel] (sys.south) -- (\e.north);
+  \end{tikzpicture}
+  \end{adjustbox}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Level 2 \textperiodcentered{} Containers}
+  \framesubtitle{Inside the platform: four separately running parts.}
+  \centering
+  \begin{adjustbox}{max width=\linewidth, max totalheight=0.76\textheight}
+  \begin{tikzpicture}
+    \node[person] (users) at (-4.2,0) {\textbf{Users}\\[1pt][4 kinds of Person]};
+    \head{users}
+    \node[container] (web) at (0,0)     {\textbf{Web App}\\[1pt][React SPA]};
+    \node[container] (rt)  at (3.6,0)   {\textbf{Real-time Server}\\[1pt][WebSocket]};
+    \node[container] (api) at (0,-2.3)  {\textbf{Backend API}\\[1pt][Java, Spring Boot]};
+    \node[database]  (db)  at (0,-4.6)  {\textbf{Database}\\[1pt][PostgreSQL]};
+    \begin{scope}[on background layer]
+      \node[boundary, fit=(web)(rt)(api)(db), inner ysep=14pt, yshift=6pt] (b) {};
+    \end{scope}
+    \node[anchor=north west, font=\scriptsize\bfseries, text=black!70] at (b.north west) {Esports Platform [Software System]};
+    \node[external] (video) at (8.2,-1.2) {\textbf{Video Streaming}\\[1pt][External System]};
+    \node[external] (game)  at (8.2,-2.8) {\textbf{Game Platform}\\[1pt][External System]};
+    \node[external] (notif) at (8.2,-4.4) {\textbf{Notification Service}\\[1pt][External System]};
+    \draw[rel] (users) -- (web);
+    \draw[rel] (web) -- (rt);
+    \draw[rel] (web) -- (api);
+    \draw[rel] (api) -- (db);
+    \draw[rel] (api) -- (rt);
+    \foreach \e in {video,game,notif} \draw[rel] (api.east) -- (\e.west);
+    \node[anchor=north east, text width=4.6cm, font=\scriptsize\itshape, text=muted, align=left]
+      at (10.2,1.2) {Technologies are proposals. Every arrow is labelled with its purpose on the Miro board.};
+  \end{tikzpicture}
+  \end{adjustbox}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Level 3 \textperiodcentered{} Inside the Backend API}
+  \framesubtitle{One component per feature, plus shared helpers. The full diagram is on the Miro board.}
+  \vspace{0.1cm}
+  \centering
+  \begin{tikzpicture}
+    \node[grp] at (-0.1,0.9) {FEATURE COMPONENTS};
+    \node[comp=2.25cm] at (1.3,0)   {Matchmaking};
+    \node[comp=2.25cm] at (4.05,0)  {Tournament};
+    \node[comp=2.25cm] at (6.8,0)   {Match};
+    \node[comp=2.25cm] at (9.55,0)  {Livestream};
+    \node[comp=2.25cm] at (12.3,0)  {Account \& Team};
+    \node[grp] at (-0.1,-1.15) {SHARED COMPONENTS};
+    \node[comp=6.3cm] at (3.36,-2.05)  {Moderation\\[-1pt]{\mdseries\scriptsize Platform rules and server-wide bans}};
+    \node[comp=6.3cm] at (10.25,-2.05) {Notification\\[-1pt]{\mdseries\scriptsize In-app, email and push notifications}};
+    \node[grp] at (-0.1,-3.2) {DATA ACCESS};
+    \node[container=13.4cm, minimum height=0.85cm, font=\small\bfseries] at (6.8,-4.0)
+      {Repositories, one per data area \quad$\rightarrow$\quad Platform Database};
+    \node[fill=paleblue, text width=13.4cm, inner sep=6pt, font=\footnotesize, text=navy] at (6.8,-5.15)
+      {\textbf{Design decision:} ranked matches are handled entirely by Matchmaking; Match covers tournament matches only.};
+  \end{tikzpicture}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Deployment and runtime flows}
+  \framesubtitle{Where the containers run, and how a request travels through them.}
+  \vspace{0.3cm}
+  \centering
+  \colorbox{paleblue}{\begin{minipage}[t][5.0cm][t]{6.4cm}
+    \vspace{4pt}{\color{navy}\large\bfseries Deployment}\par\vspace{6pt}\small
+    \begin{itemize}\setlength{\itemsep}{5pt}
+      \item A load balancer spreads traffic across the API, real-time and streaming servers
+      \item API server, real-time server, database server
+      \item Game servers and streaming servers scale out ($\times N$)
+      \item Players' game clients connect straight to their assigned game server
+    \end{itemize}
+  \end{minipage}}\hfill
+  \colorbox{paleblue}{\begin{minipage}[t][5.0cm][t]{6.4cm}
+    \vspace{4pt}{\color{navy}\large\bfseries Dynamic diagrams}\par\vspace{6pt}\small
+    \begin{itemize}\setlength{\itemsep}{5pt}
+      \item \textbf{Ranked match:} queue $\rightarrow$ lobby $\rightarrow$ play $\rightarrow$ result $\rightarrow$ ELO update
+      \item \textbf{Livestream:} search $\rightarrow$ access check $\rightarrow$ POV stream $\rightarrow$ chat
+      \item \textbf{Tournament:} create $\rightarrow$ validate $\rightarrow$ save as Draft $\rightarrow$ open registration
+    \end{itemize}
+  \end{minipage}}
+\end{frame}
+
+% ======================================================================
+{\setbeamercolor{background canvas}{bg=navy}
+\begin{frame}[plain]
+  \vspace{2.6cm}
+  \begin{tikzpicture}\fill[c4component] (0,0) rectangle (1.4,0.12);\end{tikzpicture}\par\vspace{0.4cm}
+  {\color{white}\fontsize{30}{34}\selectfont\bfseries Over to the Miro board\par}
+  \vspace{0.4cm}
+  {\color{lightblue}\large Full C4 diagrams, the deployment diagram and the dynamic flows\par}
+\end{frame}}
+
+\end{document}

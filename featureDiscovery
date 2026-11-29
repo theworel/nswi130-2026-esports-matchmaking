@@ -1,0 +1,15 @@
+As a player
+I want to be able to enter a match against players of my skill level so the games are balanced and fun instead of one-sided stomps
+I want to be able to create/join a team so I can play and compete together with my friends
+Find other players and explore their profiles so I can find teammates, scout opponents and compare my stats with others
+As a tournament organizer
+I want to be able to create/remove/manage matches so the tournament bracket runs smoothly and on schedule
+I want to be able to ban players from my tournaments so I can keep cheaters and toxic players out of my events
+I want to be able to manage livestreams of my tournaments so fans can follow my events and the tournament gets more exposure
+select which matches are to be streamed, select who can watch… so only the interesting matches go live and I can restrict access (e.g. sponsors, paid viewers)
+As an administrator
+I want to be able to create/remove rules so the platform's code of conduct stays clear and up to date
+I want to be able to ban players who violate the rules server-wide so we have a chill environment with no rude players or cheaters
+As an esports fan
+I want to be able to watch a livestream of a match of my favorite players so I can cheer for them live and learn from how they play
+I want to be able to see matches results/ ongoing tournaments so I can keep up with the scene even when I miss a live match

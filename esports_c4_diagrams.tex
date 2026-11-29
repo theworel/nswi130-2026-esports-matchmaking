@@ -1,0 +1,469 @@
+% Esports Platform - all C4 diagrams from the Miro board, redrawn in TikZ
+% Compile with: pdflatex esports_c4_diagrams.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,fit,backgrounds,calc,shadows}
+
+% ---------- colours (C4 palette) ----------
+\definecolor{navy}{HTML}{0B2A4A}
+\definecolor{c4person}{HTML}{08427B}
+\definecolor{c4system}{HTML}{1168BD}
+\definecolor{c4container}{HTML}{438DD5}
+\definecolor{c4component}{HTML}{85BBF0}
+\definecolor{c4comptext}{HTML}{0B2A4A}
+\definecolor{c4external}{HTML}{999999}
+\definecolor{c4infra}{HTML}{E6E6E6}
+\definecolor{paleblue}{HTML}{EAF3FC}
+\definecolor{lightblue}{HTML}{CFE3F7}
+\definecolor{muted}{HTML}{555555}
+\definecolor{arrowgrey}{HTML}{595959}
+
+% ---------- beamer look ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamercolor{framesubtitle}{fg=muted}
+\setbeamerfont{framesubtitle}{size=\small}
+\setbeamercolor{normal text}{fg=black!85}
+\setbeamercolor{enumerate item}{fg=c4system}
+\setbeamertemplate{footline}{\hfill{\color{muted}\scriptsize\insertframenumber}\hspace*{1.2em}\vspace*{0.7em}}
+
+% ---------- TikZ styles ----------
+\tikzset{
+  box/.style={rectangle, align=center, text width=#1, minimum height=1.15cm, font=\scriptsize, inner sep=4pt},
+  box/.default=2.8cm,
+  person/.style={box=#1, rounded corners=7pt, fill=c4person, text=white},
+  person/.default=2.8cm,
+  system/.style={box=#1, fill=c4system, text=white},
+  system/.default=4cm,
+  container/.style={box=#1, fill=c4container, text=white},
+  container/.default=2.8cm,
+  component/.style={box=#1, fill=c4component, text=c4comptext},
+  component/.default=2.5cm,
+  external/.style={box=#1, fill=c4external, text=white},
+  external/.default=2.8cm,
+  infra/.style={box=#1, fill=c4infra, draw=black!55, text=black},
+  infra/.default=2.8cm,
+  depnode/.style={box=#1, fill=white, draw=black!70, text=black},
+  depnode/.default=3.2cm,
+  stack/.style={double copy shadow={shadow xshift=4pt, shadow yshift=-4pt, draw=black!70, fill=white}},
+  database/.style={cylinder, shape border rotate=90, aspect=0.15, fill=c4container, text=white,
+                   align=center, text width=#1, minimum height=1.4cm, font=\scriptsize, inner sep=3pt},
+  database/.default=2.8cm,
+  boundary/.style={draw=black!65, dashed, inner sep=12pt},
+  blabel/.style={anchor=north west, font=\scriptsize\bfseries, text=black!70, inner sep=4pt, align=left},
+  blabelS/.style={anchor=south west, font=\scriptsize\bfseries, text=black!70, inner sep=4pt, align=left},
+  rel/.style={-{Stealth[length=2mm]}, draw=arrowgrey, thick},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, align=center, text=black!85, rounded corners=1pt},
+}
+\newcommand{\head}[1]{\fill[c4person] ($(#1.north)+(0,0.31)$) circle (0.25cm);}
+% Name / [type] / optional description
+\newcommand{\el}[3]{\textbf{#1}\\[1pt][#2]\ifx&#3&\else\\[2pt]#3\fi}
+
+\begin{document}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+% ======================================================================
+{\setbeamercolor{background canvas}{bg=navy}
+\begin{frame}[plain]
+  \vspace{2.2cm}
+  \begin{tikzpicture}\fill[c4component] (0,0) rectangle (1.4,0.12);\end{tikzpicture}\par\vspace{0.4cm}
+  {\color{white}\fontsize{34}{38}\selectfont\bfseries Esports Platform\par}
+  \vspace{0.3cm}
+  {\color{lightblue}\Large C4 architecture diagrams\par}
+  \vspace{0.3cm}
+  {\color{lightblue}\normalsize System context \textperiodcentered{} Containers \textperiodcentered{} Components \textperiodcentered{} Deployment \textperiodcentered{} Dynamic\par}
+\end{frame}}
+
+% ======================================================================
+\begin{frame}{Notation}
+  \framesubtitle{Every element shows its name, [type: technology] and a short description.}
+  \vspace{0.3cm}
+  \centering
+  \begin{tikzpicture}
+    \node[person=3.4cm, minimum height=0.8cm] (lp) at (0,0) {Person}; \head{lp}
+    \node[system=3.4cm, minimum height=0.8cm] at (0,-1.2) {Software System (this system)};
+    \node[external=3.4cm, minimum height=0.8cm] at (0,-2.3) {External Software System};
+    \node[container=3.4cm, minimum height=0.8cm] at (0,-3.4) {Container};
+    \node[database=3.4cm, minimum height=1.0cm] at (0,-4.75) {Container: database};
+
+    \node[component=3.4cm, minimum height=0.8cm] at (5,0) {Component};
+    \node[depnode=3.4cm, minimum height=0.8cm] at (5,-1.2) {Deployment node (server)};
+    \node[depnode=3.2cm, stack, minimum height=0.8cm] at (4.9,-2.3) {Several identical instances ($\times N$)};
+    \node[infra=3.4cm, minimum height=0.8cm] at (5,-3.4) {Infrastructure node};
+    \node[draw=black!65, dashed, text width=3.4cm, minimum height=0.8cm, align=center, font=\scriptsize, inner sep=4pt] at (5,-4.75) {Boundary (system, container or deployment environment)};
+
+    \draw[rel] (8.2,0) -- (10.6,0) node[lbl, midway, above=2pt] {What it does};
+    \node[anchor=north west, text width=4.4cm, font=\small, align=left] at (8.0,-0.7)
+      {Arrows are one-way and labelled with what the relationship does.\\[8pt]
+       In dynamic diagrams the labels are numbered in the order the interactions happen.};
+  \end{tikzpicture}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Level 1 \textperiodcentered{} System context diagram}
+  \framesubtitle{Who uses the platform and which external systems it depends on.}
+  \centering
+  \begin{adjustbox}{max width=\linewidth, max totalheight=0.78\textheight}
+  \begin{tikzpicture}
+    \node[person] (fan) at (-5.4,0) {\el{Esports Fan}{Person}{Watches livestreams and follows results and tournaments.}};
+    \node[person] (pl)  at (-1.8,0) {\el{Player}{Person}{Plays ranked matches, joins teams and enters tournaments.}};
+    \node[person] (org) at (1.8,0)  {\el{Tournament Organizer}{Person}{Creates and runs tournaments, matches and their streams.}};
+    \node[person] (adm) at (5.4,0)  {\el{Administrator}{Person}{Maintains platform rules and bans rule-breaking users.}};
+    \foreach \p in {fan,pl,org,adm} {\head{\p}}
+
+    \node[system, minimum height=1.5cm] (sys) at (0,-3.8)
+      {\el{\normalsize Esports Platform}{Software System}{Matchmaking, teams, tournaments, matches and livestreams.}};
+
+    \node[external] (game)  at (-4.4,-7.6) {\el{Game Platform}{External Software System}{Hosts match lobbies and reports game results.}};
+    \node[external] (video) at (0,-7.6)    {\el{Video Streaming Service}{External Software System}{Ingests player POV video and delivers streams.}};
+    \node[external] (notif) at (4.4,-7.6)  {\el{Notification Service}{External Software System}{Delivers email and push notifications.}};
+
+    \draw[rel] (fan.south) -- ([xshift=-15mm]sys.north) node[lbl, pos=0.42] {Watches streams,\\views results};
+    \draw[rel] (pl.south)  -- ([xshift=-5mm]sys.north)  node[lbl, pos=0.42] {Queues for matches,\\manages teams,\\registers};
+    \draw[rel] (org.south) -- ([xshift=5mm]sys.north)   node[lbl, pos=0.42] {Manages\\tournaments,\\matches, streams};
+    \draw[rel] (adm.south) -- ([xshift=15mm]sys.north)  node[lbl, pos=0.42] {Edits rules,\\bans users};
+
+    \draw[rel] ([xshift=-12mm]sys.south) -- (game.north)  node[lbl, pos=0.5] {Creates lobbies,\\gets match results};
+    \draw[rel] (sys.south) -- (video.north)                node[lbl, pos=0.5] {Requests player\\POV streams};
+    \draw[rel] ([xshift=12mm]sys.south) -- (notif.north)  node[lbl, pos=0.5] {Sends\\notifications};
+  \end{tikzpicture}
+  \end{adjustbox}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Level 2 \textperiodcentered{} Container diagram}
+  \framesubtitle{The deployable parts of the platform and how they talk. Technologies are proposals.}
+  \centering
+  \begin{adjustbox}{max width=\linewidth, max totalheight=0.78\textheight}
+  \begin{tikzpicture}
+    \node[person] (fan) at (-1.4,0.4) {\el{Esports Fan}{Person}{}};
+    \node[person] (pl)  at (2.0,0.4)  {\el{Player}{Person}{}};
+    \node[person] (org) at (5.4,0.4)  {\el{Tournament Organizer}{Person}{}};
+    \node[person] (adm) at (8.8,0.4)  {\el{Administrator}{Person}{}};
+    \foreach \p in {fan,pl,org,adm} {\head{\p}}
+
+    \node[container=3.2cm] (web) at (2.0,-3.4) {\el{Web App}{Container: React SPA}{All user pages and forms; plays video and live chat in the browser.}};
+    \node[container=3.2cm] (api) at (2.0,-6.9) {\el{Backend API}{Container: Java, Spring Boot}{REST API holding the business rules of every feature.}};
+    \node[database=3.2cm] (db)   at (7.8,-6.9) {\el{Main Database}{Container: PostgreSQL}{Accounts, teams, tournaments, matches, results, stream access, chat history.}};
+    \begin{scope}[on background layer]
+      \node[boundary, fit=(web)(api)(db), inner ysep=18pt, yshift=-6pt] (b) {};
+    \end{scope}
+    \node[blabelS] at (b.south west) {Esports Platform [Software System]};
+
+    \node[external] (video) at (-4.8,-3.4) {\el{Video Streaming Service}{External Software System}{Ingests and delivers player POV streams.}};
+    \node[external] (game)  at (-4.8,-6.1) {\el{Game Platform}{External Software System}{Hosts match lobbies and reports results.}};
+    \node[external] (notif) at (-4.8,-8.8) {\el{Notification Service}{External Software System}{Delivers email and push notifications.}};
+
+    \foreach \p/\x in {fan/-9,pl/-3,org/3,adm/9} {\draw[rel] (\p.south) -- ([xshift=\x mm]web.north) node[lbl, pos=0.35] {Uses};}
+
+    \draw[rel] (web) -- (api) node[lbl, midway] {Makes API calls};
+    \draw[rel] (api) -- (db)  node[lbl, midway] {Reads and\\writes};
+    \draw[rel] (web) -- (video) node[lbl, midway] {Plays POV\\streams};
+    \draw[rel] ([yshift=3mm]api.west) -- (video.south east) node[lbl, pos=0.45] {Requests stream\\sessions};
+    \draw[rel] ([yshift=-1mm]api.west) -- (game.east) node[lbl, pos=0.5] {Creates lobbies,\\fetches results};
+    \draw[rel] ([yshift=-5mm]api.west) -- (notif.north east) node[lbl, pos=0.5] {Sends email\\and push};
+  \end{tikzpicture}
+  \end{adjustbox}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Level 3 \textperiodcentered{} Component diagram: Backend API}
+  \centering
+  \vspace{-0.15cm}
+  \begin{adjustbox}{max width=\linewidth, max totalheight=0.87\textheight}
+  \begin{tikzpicture}[
+      comp/.style={component=2.3cm, font=\footnotesize, minimum height=1.3cm},
+      ext/.style={external=2.4cm, font=\footnotesize, minimum height=1.3cm},
+      cont/.style={container=2.4cm, font=\footnotesize, minimum height=1.3cm}]
+    % --- feature components (row 1) ---
+    \node[comp] (mod)   at (0,0)    {\el{Moderation}{Component}{}};
+    \node[comp] (acc)   at (3.9,0)  {\el{Account Controller}{Component}{}};
+    \node[comp] (mm)    at (7.8,0)  {\el{Matchmaking}{Component}{}};
+    \node[comp] (team)  at (11.7,0) {\el{Team Controller}{Component}{}};
+    \node[comp] (tour)  at (15.6,0) {\el{Tournament Controller}{Component}{}};
+    \node[comp] (match) at (19.5,0) {\el{Match Controller}{Component}{}};
+    \node[comp] (live)  at (23.4,0) {\el{Livestream}{Component}{}};
+    % --- shared component + repositories ---
+    \node[comp] (notif) at (11.7,-3.0) {\el{Notification}{Component}{}};
+    \node[component=5.2cm, font=\footnotesize, minimum height=1.3cm] (accrepo) at (1.95,-6.2) {\el{Account and Team Repository}{Component}{}};
+    \node[comp] (tourrepo)  at (15.6,-6.2) {\el{Tournament Repository}{Component}{}};
+    \node[comp] (matchrepo) at (19.5,-6.2) {\el{Match Repository}{Component}{}};
+    \node[comp] (liverepo)  at (23.4,-6.2) {\el{Stream and Chat Repository}{Component}{}};
+    \begin{scope}[on background layer]
+      \node[boundary, fit=(mod)(live)(accrepo)(liverepo), inner xsep=14pt, inner ysep=16pt, yshift=-9pt] (b) {};
+    \end{scope}
+    \node[blabelS, font=\footnotesize\bfseries] at (b.south west) {Backend API [Container: Java, Spring Boot]};
+
+    % --- outside the container ---
+    \node[cont] (web)    at (11.7,4.0) {\el{Web App}{Container: React SPA}{}};
+    \node[ext]  (client) at (17.2,4.0) {\el{Game Client}{Software: the game}{}};
+    \node[ext]  (game)   at (21.4,4.0) {\el{Game Platform}{External Software System}{}};
+    \node[ext]  (video)  at (25.4,4.0) {\el{Video Streaming Service}{External Software System}{}};
+    \node[cont] (rt)     at (-4.3,-3.0) {\el{Real-time Server}{Container: Node.js, WebSocket}{}};
+    \node[ext]  (nsvc)   at (-4.3,-6.2) {\el{Notification Service}{External Software System}{}};
+    \node[database=2.4cm, font=\footnotesize] (db) at (11.7,-9.6) {\el{Platform Database}{Container: PostgreSQL}{}};
+
+    % --- Web App calls every feature component ---
+    \foreach \c in {mod,acc,mm,team,tour,match,live} {\draw[rel, draw=arrowgrey!55] (web.south) -- (\c.north);}
+    \node[lbl] at (11.7,2.25) {Calls};
+
+    % --- between components ---
+    \draw[rel] (mod) -- (acc) node[lbl, midway] {Bans\\accounts};
+    \draw[rel] (mm) -- (acc)  node[lbl, midway] {Reads\\rating,\\updates\\ELO};
+    \draw[rel] (tour) -- (team) node[lbl, midway] {Checks\\member-\\ship};
+    \draw[rel] ([yshift=3mm]tour.east) -- ([yshift=3mm]match.west) node[lbl, midway, above=0pt] {Creates\\bracket\\matches};
+    \draw[rel] ([yshift=-3mm]match.west) -- ([yshift=-3mm]tour.east) node[lbl, midway, below=0pt] {Reports\\final\\results};
+    \draw[rel] (live) -- (match) node[lbl, midway] {Gets\\live\\match\\IDs};
+    \draw[rel, rounded corners=4pt] ([xshift=5mm]mm.south) -- ++(0,-1.3) -| ([xshift=-5mm]match.south)
+      node[lbl, pos=0.43, below=0pt] {Creates match};
+
+    % --- notifications ---
+    \draw[rel] ([xshift=-5mm]mm.south) -- (notif.north west) node[lbl, pos=0.45] {Match found};
+    \draw[rel] (team.south) -- (notif.north) node[lbl, pos=0.62] {Join\\requests};
+    \draw[rel] ([xshift=-5mm]tour.south) -- (notif.north east) node[lbl, pos=0.42] {Tournament\\changes};
+    \draw[rel] ([xshift=5mm]match.south) -- (notif.east) node[lbl, pos=0.78] {Schedule changes};
+    \draw[rel] (notif.west) -- (rt.east) node[lbl, pos=0.55] {Pushes in-app events};
+    \draw[rel] ([yshift=-3mm]notif.west) -- (nsvc.east) node[lbl, pos=0.6] {Sends email and push};
+
+    % --- repositories ---
+    \draw[rel] (mod.south) -- ([xshift=-19.5mm]accrepo.north) node[lbl, pos=0.78] {Reads/writes};
+    \draw[rel] (acc.south) -- ([xshift=19.5mm]accrepo.north)  node[lbl, pos=0.78] {Reads/writes};
+    \draw[rel] ([xshift=5mm]team.south) -- ([xshift=25mm]accrepo.north) node[lbl, pos=0.86] {Reads/writes};
+    \draw[rel] ([xshift=5mm]tour.south) -- ([xshift=5mm]tourrepo.north) node[lbl, pos=0.8] {Reads/\\writes};
+    \draw[rel] (match.south) -- (matchrepo.north) node[lbl, pos=0.8] {Reads/\\writes};
+    \draw[rel] (live.south) -- (liverepo.north) node[lbl, pos=0.6] {Reads/\\writes};
+    \foreach \r in {accrepo,tourrepo,matchrepo,liverepo} {\draw[rel] (\r.south) -- (db.north);}
+    \node[lbl] at (11.7,-8.15) {Saves / fetches};
+
+    % --- external systems ---
+    \draw[rel] ([xshift=5mm]live.north) -- ([xshift=-3mm]video.south) node[lbl, pos=0.5] {Requests\\POV stream\\URLs};
+    \draw[rel] ([xshift=7mm]mm.north) -- (game.south west) node[lbl, pos=0.62] {Creates lobbies,\\receives ranked results};
+    \draw[rel] ([xshift=7mm]match.north) -- ([xshift=-3mm]game.south) node[lbl, pos=0.5] {Fetches\\results};
+    \draw[rel] ([xshift=-4mm]match.north) -- (client.south) node[lbl, pos=0.5] {Arranges\\connection};
+    \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, draw=arrowgrey, thick] (client) -- (game) node[lbl, midway] {Game-\\play\\traffic};
+  \end{tikzpicture}
+  \end{adjustbox}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Level 3 \textperiodcentered{} Components and relationships}
+  \framesubtitle{Everything in the component diagram, in readable form.}
+  \fontsize{6.6}{8.2}\selectfont
+  \begin{columns}[T]
+  \begin{column}{0.44\linewidth}
+    {\color{navy}\bfseries\small Components}\par\vspace{3pt}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{Moderation}: platform rules, server-wide bans
+      \item \textbf{Account Controller}: player profiles, stats and ELO ratings
+      \item \textbf{Matchmaking}: ranked queue, skill and location matching, lobby setup, ranked results
+      \item \textbf{Team Controller}: team creation, ownership, join requests
+      \item \textbf{Tournament Controller}: creation, registration, brackets, standings
+      \item \textbf{Match Controller}: matches: scheduling, lifecycle, results, corrections
+      \item \textbf{Livestream}: stream search, viewer access, chat moderation
+      \item \textbf{Notification}: sends in-app, email and push notifications
+      \item \textbf{Repositories}: Account and Team (profiles, ratings, bans, rules, teams, memberships), Tournament, Match, Stream and Chat
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.54\linewidth}
+    {\color{navy}\bfseries\small Relationships}\par\vspace{3pt}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item Web App $\rightarrow$ every feature component: calls the API
+      \item Moderation $\rightarrow$ Account Controller: bans accounts
+      \item Matchmaking $\rightarrow$ Account Controller: reads rating and location, updates ELO
+      \item Matchmaking $\rightarrow$ Match Controller: creates match
+      \item Matchmaking $\rightarrow$ Game Platform: creates lobbies, receives ranked results
+      \item Tournament $\rightarrow$ Team Controller: checks membership and ownership
+      \item Tournament $\leftrightarrow$ Match Controller: creates bracket matches / reports final results
+      \item Match Controller $\rightarrow$ Game Platform: fetches results; $\rightarrow$ Game Client: arranges connection to the game platform
+      \item Livestream $\rightarrow$ Match Controller: gets live match and player IDs; $\rightarrow$ Video Streaming: requests POV stream URLs
+      \item Matchmaking, Team, Tournament, Match $\rightarrow$ Notification: match found, join requests, tournament and schedule changes
+      \item Notification $\rightarrow$ Real-time Server: pushes in-app events; $\rightarrow$ Notification Service: email and push
+      \item Each feature component reads/writes its repository; repositories save to and fetch from the Platform Database
+    \end{itemize}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Deployment diagram (production)}
+  \framesubtitle{How the containers map onto servers. Server counts and technologies are proposals.}
+  \centering
+  \begin{adjustbox}{max width=\linewidth, max totalheight=0.78\textheight}
+  \begin{tikzpicture}
+    % --- user device ---
+    \node[container] (web)    at (0,2.7)  {\el{Web App}{Container}{Runs in the web browser.}};
+    \node[external]  (client) at (0,-3.6) {\el{Game Client}{Software: the game}{Installed on the player's PC.}};
+    \begin{scope}[on background layer]
+      \node[boundary, fit=(web)(client), inner ysep=26pt, yshift=-14pt] (dev) {};
+    \end{scope}
+    \node[blabelS] at (dev.south west) {User device\\{\mdseries[Deployment Node:}\\{\mdseries PC or phone]}};
+
+    % --- cloud ---
+    \node[infra=2.6cm] (lb)  at (5.0,2.7) {\el{Load Balancer}{Infrastructure Node}{Spreads traffic across server instances.}};
+    \node[depnode] (api)   at (9.9,4.0)  {\el{API Server}{Deployment Node}{Runs: Backend API [Container]\\Also serves the Web App files.}};
+    \node[depnode] (rts)   at (9.9,0.3)  {\el{Real-time Server}{Deployment Node}{Runs: Real-time Server [Container]}};
+    \node[depnode, stack] (gs) at (9.9,-3.6) {\el{Game Server $\times N$}{Deployment Node}{Runs: Game Platform match servers}};
+    \node[depnode] (dbs)   at (16.4,4.0)  {\el{Database Server}{Deployment Node}{Runs: Platform Database [Container]}};
+    \node[depnode, stack] (ss) at (16.4,-1.4) {\el{Streaming Server $\times N$}{Deployment Node}{Runs: Video Streaming Service (ingest, transcode, HLS)}};
+    \begin{scope}[on background layer]
+      \node[boundary, fit=(lb)(api)(dbs)(gs)(ss), inner sep=18pt, yshift=8pt] (cloud) {};
+    \end{scope}
+    \node[blabel] at (cloud.north west) {Esports Platform cloud [Deployment Node: cloud region]};
+
+    % --- relationships ---
+    \draw[rel] (web) -- (lb) node[lbl, midway, above=3pt] {API calls,\\video streams};
+    \draw[rel] (web.south east) -- (rts.west) node[lbl, pos=0.72] {Live events\\(chats, queue \ldots)};
+    \draw[rel] (lb.north) |- (api.west) node[lbl, pos=0.75] {Routes API calls};
+    \draw[rel] (lb.south) |- (ss.west) node[lbl, pos=0.8] {Routes viewers};
+    \draw[rel] (api) -- (dbs) node[lbl, midway] {Reads and writes};
+    \draw[rel] (api) -- (rts) node[lbl, midway] {Publishes events};
+    \draw[rel] (rts.east) -- (dbs.south west) node[lbl, pos=0.72] {Stores chat\\history};
+    \draw[rel, rounded corners=4pt] ([yshift=-5mm]api.east) -- ++(1.0,0) |- (gs.east)
+      node[lbl, pos=0.3] {Allocates match\\server, gets results};
+    \draw[rel] ([xshift=6mm]api.south east) -- (ss.north) node[lbl, pos=0.72] {Requests stream\\sessions};
+    \draw[rel] (client) -- (gs) node[lbl, midway] {Plays the match};
+    \draw[rel] (gs.east) -- (ss.south west) node[lbl, pos=0.62] {Sends player\\POV video};
+  \end{tikzpicture}
+  \end{adjustbox}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Dynamic diagram: entering a ranked match via the queue}
+  \framesubtitle{Numbered arrows show the order of the interactions.}
+  \begin{columns}[T]
+  \begin{column}{0.66\linewidth}
+  \centering
+  \begin{adjustbox}{max width=\linewidth, max totalheight=0.76\textheight}
+  \begin{tikzpicture}
+    \node[person=2.4cm] (pl)   at (0,3.6)    {\el{Player}{Person}{}}; \head{pl}
+    \node[container=2.4cm] (web) at (4.6,1.2)  {\el{Web App}{Container: React SPA}{}};
+    \node[component=2.4cm] (mm)  at (9.8,1.2)  {\el{Matchmaking}{Component}{}};
+    \node[component=2.4cm] (acc) at (15.0,4.4) {\el{Account Controller}{Component}{}};
+    \node[external=2.4cm] (gp)   at (15.0,0)   {\el{Game Platform}{Software System}{}};
+    \node[external=2.4cm] (gc)   at (15.0,-3.6) {\el{Game Client}{Software: the game}{}};
+    \node[component=2.4cm] (nt)  at (9.8,-3.0) {\el{Notification}{Component}{}};
+    \node[container=2.4cm] (rt)  at (4.6,-3.0) {\el{Real-time Server}{Container: WebSocket}{}};
+
+    \draw[rel] (pl) -- (web) node[lbl, midway] {1. Clicks Find\\ranked match};
+    \draw[rel] (web) -- (mm) node[lbl, midway] {2. Joins ranked\\queue};
+    \draw[rel] ([xshift=-5mm]mm.north) |- (acc.west) node[lbl, pos=0.75] {3. Reads rating and location};
+    \draw[rel] ([yshift=2mm]mm.east) -- ([yshift=3mm]gp.west) node[lbl, midway, above=1pt] {4. Creates lobby\\for matched\\players};
+    \draw[rel] (mm) -- (nt) node[lbl, midway] {5. Match found};
+    \draw[rel] (nt) -- (rt) node[lbl, midway] {6. Pushes match-\\found event};
+    \draw[rel] (rt) -- (web) node[lbl, midway] {7. Shows lobby\\to player};
+    \draw[rel] (gc) -- (gp) node[lbl, midway] {8. Joins lobby,\\plays match};
+    \draw[rel] ([yshift=-3mm]gp.west) -- ([yshift=-3mm]mm.east) node[lbl, midway, below=1pt] {9. Reports match result};
+    \draw[rel, rounded corners=4pt] ([xshift=5mm]mm.north) -- ++(0,1.0) -| ([xshift=-6mm]acc.south)
+      node[lbl, pos=0.25] {10. Updates ELO ratings};
+  \end{tikzpicture}
+  \end{adjustbox}
+  \end{column}
+  \begin{column}{0.32\linewidth}
+  \tiny
+  \begin{enumerate}\setlength{\itemsep}{2pt}
+    \item The player clicks Find ranked match in the Web App.
+    \item The Web App puts the player into the ranked queue.
+    \item Matchmaking reads the rating and location of queued players to find a fair match.
+    \item Once a match is formed, Matchmaking creates a lobby on the Game Platform.
+    \item Matchmaking asks Notification to tell the players.
+    \item Notification pushes a match-found event to the Real-time Server.
+    \item The Real-time Server shows the lobby in each player's Web App.
+    \item Each player's Game Client joins the lobby and the match is played.
+    \item The Game Platform reports the result back to Matchmaking.
+    \item Matchmaking updates every player's ELO.
+  \end{enumerate}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Dynamic diagram: finding and watching a livestream}
+  \framesubtitle{Numbered arrows show the order of the interactions.}
+  \begin{columns}[T]
+  \begin{column}{0.66\linewidth}
+  \centering
+  \begin{adjustbox}{max width=\linewidth, max totalheight=0.76\textheight}
+  \begin{tikzpicture}
+    \node[person=2.4cm] (fan)  at (0,3.6)    {\el{Esports Fan}{Person}{}}; \head{fan}
+    \node[container=2.4cm] (web) at (4.6,1.2)  {\el{Web App}{Container}{}};
+    \node[component=2.4cm] (ls)  at (9.8,1.2)  {\el{Livestream}{Component}{}};
+    \node[component=2.4cm] (ma)  at (15.0,4.4) {\el{Match}{Component}{}};
+    \node[component=2.4cm] (rep) at (15.0,-1.2) {\el{Stream and Chat Repository}{Component}{}};
+    \node[external=2.4cm] (vs)   at (9.8,-3.6) {\el{Video Streaming Service}{Software System}{}};
+    \node[container=2.4cm] (rt)  at (4.6,-3.6) {\el{Real-time Server}{Container}{}};
+
+    \draw[rel] (fan) -- (web) node[lbl, midway] {1. Searches for a\\player's stream};
+    \draw[rel] (web) -- (ls) node[lbl, midway] {2. Searches\\streams by player};
+    \draw[rel] (ls.north) |- (ma.west) node[lbl, pos=0.62] {3. Gets live matches\\of that player};
+    \draw[rel] (ls.east) -- (rep.west) node[lbl, midway] {4. Checks which\\streams the fan\\may watch};
+    \draw[rel] (ls) -- (vs) node[lbl, midway] {5. Requests POV\\stream URLs};
+    \draw[rel] (web) -- (vs) node[lbl, pos=0.5] {6. Plays a POV\\stream, switches POV};
+    \draw[rel] (web) -- (rt) node[lbl, midway] {7. Joins\\stream chat};
+  \end{tikzpicture}
+  \end{adjustbox}
+  \end{column}
+  \begin{column}{0.32\linewidth}
+  \tiny
+  \begin{enumerate}\setlength{\itemsep}{2pt}
+    \item The fan searches for a favourite player in the Web App.
+    \item The Web App asks Livestream for that player's streams.
+    \item Livestream gets the player's live matches from Match.
+    \item Livestream checks public/private settings so only streams the fan may watch are returned.
+    \item Livestream requests the POV stream URLs from the Video Streaming Service and returns them to the Web App.
+    \item The Web App plays the chosen POV stream; switching POV loads another stream.
+    \item The Web App joins the stream's chat through the Real-time Server.
+  \end{enumerate}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+% ======================================================================
+\begin{frame}{Dynamic diagram: creating a tournament}
+  \framesubtitle{Numbered arrows show the order of the interactions.}
+  \begin{columns}[T]
+  \begin{column}{0.66\linewidth}
+  \centering
+  \vspace{0.4cm}
+  \begin{adjustbox}{max width=\linewidth, max totalheight=0.7\textheight}
+  \begin{tikzpicture}
+    \node[person=2.4cm] (org)  at (0,1.8)    {\el{Tournament Organizer}{Person}{}}; \head{org}
+    \node[container=2.4cm] (web) at (4.4,0)    {\el{Web App}{Container}{}};
+    \node[component=2.4cm] (tc)  at (9.4,0)    {\el{Tournament Controller}{Component}{}};
+    \node[component=2.4cm] (ac)  at (9.4,3.8)  {\el{Account Controller}{Component}{}};
+    \node[component=2.4cm] (tr)  at (15.0,0)   {\el{Tournament Repository}{Component}{}};
+    \node[database=2.4cm] (db)   at (15.0,3.8) {\el{Platform Database}{Container: PostgreSQL}{}};
+
+    \draw[rel] (org) -- (web) node[lbl, pos=0.4] {1. Fills in the new\\tournament form};
+    \draw[rel] (web) -- (tc) node[lbl, midway] {2. Submits\\tournament details};
+    \draw[rel] (tc) -- (ac) node[lbl, midway] {3. Checks organizer\\permission};
+    \draw[rel] (tc) -- (tr) node[lbl, midway] {4. Saves\\tournament\\as Draft};
+    \draw[rel] (tr) -- (db) node[lbl, midway] {5. Inserts rows};
+    \draw[rel, rounded corners=4pt] (web.south) -- ++(0,-1.2) -| ([xshift=-5mm]tc.south)
+      node[lbl, pos=0.25] {6. Opens registration};
+    \draw[rel, rounded corners=4pt] ([xshift=5mm]tc.south) -- ++(0,-1.2) -| (tr.south)
+      node[lbl, pos=0.25] {7. Sets status to Registration Open};
+  \end{tikzpicture}
+  \end{adjustbox}
+  \end{column}
+  \begin{column}{0.32\linewidth}
+  \tiny
+  \begin{enumerate}\setlength{\itemsep}{2pt}
+    \item The organizer fills in name, dates, format and participant limit.
+    \item The Web App sends the details to the Tournament Controller, which validates them.
+    \item The Tournament Controller checks that the user is allowed to create tournaments.
+    \item The tournament is saved as a Draft, owned by the organizer.
+    \item The repository writes it to the database.
+    \item When ready, the organizer opens registration.
+    \item The status changes to Registration Open, so players and teams can sign up.
+  \end{enumerate}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
